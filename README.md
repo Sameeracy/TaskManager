@@ -257,4 +257,5 @@ GET /health
 - CI/CD pipelines (Jenkins and GitHub Actions) and Microsoft Azure deployment are intentionally planned for subsequent stages.
 - User authentication, role-based access control, CSRF tokens (e.g., Flask-WTF), and migration to a managed database (such as Azure Database for PostgreSQL) can be added when moving beyond single-workspace SQLite deployments.
 #   T a s k M a n a g e r  
+ #   T a s k M a n a g e r  
  

@@ -1,0 +1,278 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}
+  <p class="topbar-subtitle">Real-time overview of your workspace tasks and progress</p>
+{% endblock %}
+
+{% block content %}
+<!-- KPI Cards -->
+<section class="row g-3 g-xl-4 mb-4">
+  <div class="col-12 col-sm-6 col-xl-3">
+    <a href="{{ url_for('tasks.list_tasks') }}" class="stat-card">
+      <div class="stat-card-top">
+        <span class="stat-label">Total Tasks</span>
+        <span class="stat-icon stat-icon-indigo">
+          <i class="bi bi-layers-fill"></i>
+        </span>
+      </div>
+      <div class="stat-value">{{ stats.total }}</div>
+      <div class="stat-meta">
+        {% if stats.overdue > 0 %}
+          <span class="text-danger fw-medium"><i class="bi bi-exclamation-circle me-1"></i>{{ stats.overdue }} overdue</span>
+        {% else %}
+          <span class="text-secondary">All schedules on track</span>
+        {% endif %}
+      </div>
+    </a>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <a href="{{ url_for('tasks.list_tasks', status='Pending') }}" class="stat-card">
+      <div class="stat-card-top">
+        <span class="stat-label">Pending</span>
+        <span class="stat-icon stat-icon-amber">
+          <i class="bi bi-hourglass-split"></i>
+        </span>
+      </div>
+      <div class="stat-value">{{ stats.pending }}</div>
+      <div class="stat-meta">
+        <span class="text-secondary">{{ stats.pending_rate }}% of total tasks</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <a href="{{ url_for('tasks.list_tasks', status='In Progress') }}" class="stat-card">
+      <div class="stat-card-top">
+        <span class="stat-label">In Progress</span>
+        <span class="stat-icon stat-icon-blue">
+          <i class="bi bi-lightning-charge-fill"></i>
+        </span>
+      </div>
+      <div class="stat-value">{{ stats.in_progress }}</div>
+      <div class="stat-meta">
+        <span class="text-secondary">{{ stats.in_progress_rate }}% currently active</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="col-12 col-sm-6 col-xl-3">
+    <a href="{{ url_for('tasks.list_tasks', status='Completed') }}" class="stat-card">
+      <div class="stat-card-top">
+        <span class="stat-label">Completed</span>
+        <span class="stat-icon stat-icon-emerald">
+          <i class="bi bi-check-circle-fill"></i>
+        </span>
+      </div>
+      <div class="stat-value">{{ stats.completed }}</div>
+      <div class="stat-meta">
+        <span class="text-success fw-medium">{{ stats.completion_rate }}% completion rate</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- Analytics Row -->
+<section class="row g-3 g-xl-4 mb-4">
+  <!-- Completion Progress Card -->
+  <div class="col-12 col-lg-7">
+    <div class="surface-card h-100">
+      <div class="surface-card-header">
+        <div>
+          <h2 class="surface-title">Completion Statistics</h2>
+          <p class="surface-subtitle">Task lifecycle distribution across your workspace</p>
+        </div>
+        <span class="badge-soft-indigo">{{ stats.completion_rate }}% Done</span>
+      </div>
+
+      <div class="completion-overview">
+        <div class="progress-ring" style="--progress: {{ stats.completion_rate }}%;" aria-label="Completion rate {{ stats.completion_rate }} percent">
+          <div class="progress-ring-inner">
+            <span class="ring-value">{{ stats.completion_rate|int }}%</span>
+            <span class="ring-label">Completed</span>
+          </div>
+        </div>
+
+        <div class="completion-details flex-grow-1">
+          <div class="stacked-bar mb-3" role="img" aria-label="Task status distribution bar">
+            {% if stats.total > 0 %}
+              <div class="stacked-seg seg-completed" style="width: {{ stats.completion_rate }}%" title="Completed: {{ stats.completed }}"></div>
+              <div class="stacked-seg seg-progress" style="width: {{ stats.in_progress_rate }}%" title="In Progress: {{ stats.in_progress }}"></div>
+              <div class="stacked-seg seg-pending" style="width: {{ stats.pending_rate }}%" title="Pending: {{ stats.pending }}"></div>
+            {% else %}
+              <div class="stacked-seg seg-empty" style="width: 100%"></div>
+            {% endif %}
+          </div>
+
+          <div class="legend-grid">
+            <div class="legend-item">
+              <span class="legend-dot dot-emerald"></span>
+              <span class="legend-text">Completed</span>
+              <strong class="ms-auto">{{ stats.completed }}</strong>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot dot-blue"></span>
+              <span class="legend-text">In Progress</span>
+              <strong class="ms-auto">{{ stats.in_progress }}</strong>
+            </div>
+            <div class="legend-item">
+              <span class="legend-dot dot-amber"></span>
+              <span class="legend-text">Pending</span>
+              <strong class="ms-auto">{{ stats.pending }}</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Priority Breakdown -->
+  <div class="col-12 col-lg-5">
+    <div class="surface-card h-100">
+      <div class="surface-card-header">
+        <div>
+          <h2 class="surface-title">Priority Breakdown</h2>
+          <p class="surface-subtitle">Distribution by urgency level</p>
+        </div>
+        <a href="{{ url_for('tasks.list_tasks', sort='priority_desc') }}" class="link-subtle">View all <i class="bi bi-arrow-right"></i></a>
+      </div>
+
+      <div class="priority-bars">
+        <div class="priority-bar-row">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="small fw-semibold text-dark"><i class="bi bi-flag-fill text-danger me-1"></i>High Priority</span>
+            <span class="small text-secondary">{{ stats.high_priority }} ({{ stats.high_pct }}%)</span>
+          </div>
+          <div class="progress slim-progress">
+            <div class="progress-bar bg-danger" style="width: {{ stats.high_pct }}%" role="progressbar" aria-valuenow="{{ stats.high_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+
+        <div class="priority-bar-row">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="small fw-semibold text-dark"><i class="bi bi-flag-fill text-warning me-1"></i>Medium Priority</span>
+            <span class="small text-secondary">{{ stats.medium_priority }} ({{ stats.medium_pct }}%)</span>
+          </div>
+          <div class="progress slim-progress">
+            <div class="progress-bar bg-warning" style="width: {{ stats.medium_pct }}%" role="progressbar" aria-valuenow="{{ stats.medium_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+
+        <div class="priority-bar-row">
+          <div class="d-flex justify-content-between mb-1">
+            <span class="small fw-semibold text-dark"><i class="bi bi-flag-fill text-primary me-1"></i>Low Priority</span>
+            <span class="small text-secondary">{{ stats.low_priority }} ({{ stats.low_pct }}%)</span>
+          </div>
+          <div class="progress slim-progress">
+            <div class="progress-bar bg-indigo" style="width: {{ stats.low_pct }}%" role="progressbar" aria-valuenow="{{ stats.low_pct }}" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+      </div>
+
+      {% if upcoming_tasks %}
+        <div class="upcoming-divider mt-4 pt-3">
+          <div class="small fw-semibold text-uppercase text-secondary letter-spacing mb-2">Next Due</div>
+          <div class="d-flex flex-column gap-2">
+            {% for task in upcoming_tasks[:2] %}
+              <a href="{{ url_for('tasks.view_task', task_id=task.id) }}" class="upcoming-item">
+                <span class="text-truncate fw-medium">{{ task.title }}</span>
+                <span class="small {% if task.is_overdue %}text-danger fw-semibold{% else %}text-secondary{% endif %} text-nowrap">
+                  <i class="bi bi-calendar-event me-1"></i>{{ task.due_date.strftime('%b %d') }}
+                </span>
+              </a>
+            {% endfor %}
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Recent Tasks -->
+<section class="surface-card">
+  <div class="surface-card-header">
+    <div>
+      <h2 class="surface-title">Recent Tasks</h2>
+      <p class="surface-subtitle">Latest tasks added to your workspace</p>
+    </div>
+    <a href="{{ url_for('tasks.list_tasks') }}" class="btn btn-sm btn-outline-secondary px-3">
+      Manage All <i class="bi bi-arrow-right ms-1"></i>
+    </a>
+  </div>
+
+  {% if recent_tasks %}
+    <div class="table-responsive">
+      <table class="table task-table align-middle mb-0">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Priority</th>
+            <th>Status</th>
+            <th>Due Date</th>
+            <th>Created</th>
+            <th class="text-end">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for task in recent_tasks %}
+            <tr>
+              <td class="text-secondary small fw-semibold">#{{ task.id }}</td>
+              <td>
+                <a href="{{ url_for('tasks.view_task', task_id=task.id) }}" class="task-title-link">
+                  {{ task.title }}
+                </a>
+              </td>
+              <td>
+                <span class="badge-priority priority-{{ task.priority|lower }}">
+                  <span class="badge-dot"></span>{{ task.priority }}
+                </span>
+              </td>
+              <td>
+                <span class="badge-status status-{{ task.status|lower|replace(' ', '-') }}">
+                  {{ task.status }}
+                </span>
+              </td>
+              <td>
+                {% if task.due_date %}
+                  <span class="small {% if task.is_overdue %}text-danger fw-semibold{% else %}text-secondary{% endif %}">
+                    {{ task.due_date.strftime('%b %d, %Y') }}
+                    {% if task.is_overdue %}
+                      <span class="overdue-tag ms-1">Overdue</span>
+                    {% endif %}
+                  </span>
+                {% else %}
+                  <span class="text-muted small">—</span>
+                {% endif %}
+              </td>
+              <td class="text-secondary small">{{ task.created_at.strftime('%b %d, %Y') }}</td>
+              <td class="text-end">
+                <div class="action-group">
+                  <a href="{{ url_for('tasks.view_task', task_id=task.id) }}" class="btn btn-table-action" title="View details">
+                    <i class="bi bi-eye"></i>
+                  </a>
+                  <a href="{{ url_for('tasks.edit_task', task_id=task.id) }}" class="btn btn-table-action" title="Edit task">
+                    <i class="bi bi-pencil"></i>
+                  </a>
+                </div>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="empty-state">
+      <div class="empty-icon">
+        <i class="bi bi-clipboard2-plus"></i>
+      </div>
+      <h3 class="empty-title">No tasks yet</h3>
+      <p class="empty-text">Create your first task to start tracking progress and statistics on your dashboard.</p>
+      <a href="{{ url_for('tasks.create_task') }}" class="btn btn-brand">
+        <i class="bi bi-plus-lg me-1"></i>Create First Task
+      </a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

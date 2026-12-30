@@ -1,0 +1,2 @@
+# Keeps the persistent SQLite data directory tracked in Git.
+# Database files (*.db) created at runtime are excluded by .gitignore.

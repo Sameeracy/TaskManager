@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Page Not Found{% endblock %}
+{% block page_title %}Not Found{% endblock %}
+
+{% block content %}
+<section class="surface-card error-card text-center">
+  <div class="error-code">404</div>
+  <h2 class="fw-bold mb-2">We couldn't find that page</h2>
+  <p class="text-secondary mb-4">The task or page you requested does not exist or may have been deleted.</p>
+  <div class="d-flex justify-content-center gap-2 flex-wrap">
+    <a href="{{ url_for('main.dashboard') }}" class="btn btn-brand px-4">
+      <i class="bi bi-grid-1x2-fill me-1"></i>Go to Dashboard
+    </a>
+    <a href="{{ url_for('tasks.list_tasks') }}" class="btn btn-light border px-4">View All Tasks</a>
+  </div>
+</section>
+{% endblock %}

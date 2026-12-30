@@ -1,0 +1,151 @@
+{% extends "base.html" %}
+{% set is_edit = (mode == 'edit') %}
+{% block title %}{% if is_edit %}Edit Task #{{ task.id }}{% else %}New Task{% endif %}{% endblock %}
+{% block page_title %}{% if is_edit %}Edit Task{% else %}Create New Task{% endif %}{% endblock %}
+{% block page_subtitle %}
+  <p class="topbar-subtitle">
+    {% if is_edit %}Update details, priority, status, or schedule for task #{{ task.id }}{% else %}Add a task to track progress across your workflow{% endif %}
+  </p>
+{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+  <ol class="breadcrumb small mb-0">
+    <li class="breadcrumb-item"><a href="{{ url_for('main.dashboard') }}" class="text-decoration-none">Dashboard</a></li>
+    <li class="breadcrumb-item"><a href="{{ url_for('tasks.list_tasks') }}" class="text-decoration-none">Tasks</a></li>
+    {% if is_edit %}
+      <li class="breadcrumb-item"><a href="{{ url_for('tasks.view_task', task_id=task.id) }}" class="text-decoration-none">#{{ task.id }}</a></li>
+      <li class="breadcrumb-item active" aria-current="page">Edit</li>
+    {% else %}
+      <li class="breadcrumb-item active" aria-current="page">New Task</li>
+    {% endif %}
+  </ol>
+</nav>
+
+<div class="row g-4">
+  <div class="col-12 col-lg-8">
+    <section class="surface-card">
+      <div class="surface-card-header">
+        <div>
+          <h2 class="surface-title">Task Details</h2>
+          <p class="surface-subtitle">Fields marked with <span class="text-danger">*</span> are required</p>
+        </div>
+      </div>
+
+      <form method="post"
+            action="{% if is_edit %}{{ url_for('tasks.edit_task', task_id=task.id) }}{% else %}{{ url_for('tasks.create_task') }}{% endif %}"
+            novalidate>
+        <div class="mb-3">
+          <label for="title" class="form-label fw-semibold">Task Title <span class="text-danger">*</span></label>
+          <input type="text"
+                 id="title"
+                 name="title"
+                 maxlength="150"
+                 required
+                 value="{{ form_values.get('title', '') }}"
+                 class="form-control form-control-lg {% if errors.get('title') %}is-invalid{% endif %}"
+                 placeholder="e.g. Configure Dockerfile for production">
+          {% if errors.get('title') %}
+            <div class="invalid-feedback">{{ errors['title'] }}</div>
+          {% else %}
+            <div class="form-text">Between 3 and 150 characters.</div>
+          {% endif %}
+        </div>
+
+        <div class="mb-4">
+          <div class="d-flex justify-content-between align-items-center mb-1">
+            <label for="description" class="form-label fw-semibold mb-0">Description</label>
+            <span class="small text-secondary" id="descCounter">0 / 2000</span>
+          </div>
+          <textarea id="description"
+                    name="description"
+                    rows="5"
+                    maxlength="2000"
+                    class="form-control {% if errors.get('description') %}is-invalid{% endif %}"
+                    placeholder="Add context, acceptance criteria, or implementation notes...">{{ form_values.get('description', '') }}</textarea>
+          {% if errors.get('description') %}
+            <div class="invalid-feedback">{{ errors['description'] }}</div>
+          {% endif %}
+        </div>
+
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-4">
+            <label for="priority" class="form-label fw-semibold">Priority <span class="text-danger">*</span></label>
+            <select id="priority"
+                    name="priority"
+                    required
+                    class="form-select {% if errors.get('priority') %}is-invalid{% endif %}">
+              {% for priority in priority_choices %}
+                <option value="{{ priority }}" {% if form_values.get('priority', 'Medium') == priority %}selected{% endif %}>
+                  {{ priority }}
+                </option>
+              {% endfor %}
+            </select>
+            {% if errors.get('priority') %}
+              <div class="invalid-feedback">{{ errors['priority'] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-12 col-sm-4">
+            <label for="status" class="form-label fw-semibold">Status <span class="text-danger">*</span></label>
+            <select id="status"
+                    name="status"
+                    required
+                    class="form-select {% if errors.get('status') %}is-invalid{% endif %}">
+              {% for status in status_choices %}
+                <option value="{{ status }}" {% if form_values.get('status', 'Pending') == status %}selected{% endif %}>
+                  {{ status }}
+                </option>
+              {% endfor %}
+            </select>
+            {% if errors.get('status') %}
+              <div class="invalid-feedback">{{ errors['status'] }}</div>
+            {% endif %}
+          </div>
+
+          <div class="col-12 col-sm-4">
+            <label for="due_date" class="form-label fw-semibold">Due Date <span class="text-secondary fw-normal">(optional)</span></label>
+            <input type="date"
+                   id="due_date"
+                   name="due_date"
+                   value="{{ form_values.get('due_date', '') }}"
+                   class="form-control {% if errors.get('due_date') %}is-invalid{% endif %}">
+            {% if errors.get('due_date') %}
+              <div class="invalid-feedback">{{ errors['due_date'] }}</div>
+            {% endif %}
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap gap-2 pt-3 border-top">
+          <button type="submit" class="btn btn-brand px-4">
+            <i class="bi {% if is_edit %}bi-check2-circle{% else %}bi-plus-lg{% endif %} me-1"></i>
+            {% if is_edit %}Save Changes{% else %}Create Task{% endif %}
+          </button>
+          <a href="{% if is_edit %}{{ url_for('tasks.view_task', task_id=task.id) }}{% else %}{{ url_for('tasks.list_tasks') }}{% endif %}"
+             class="btn btn-light border px-4">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </div>
+
+  <div class="col-12 col-lg-4">
+    <aside class="surface-card">
+      <h3 class="surface-title mb-3"><i class="bi bi-lightbulb text-warning me-2"></i>Task Tips</h3>
+      <ul class="list-unstyled d-flex flex-column gap-3 mb-0 small text-secondary">
+        <li class="d-flex gap-2">
+          <i class="bi bi-check2-circle text-success mt-1"></i>
+          <span>Use clear, action-oriented titles so tasks are easy to search and scan in tables.</span>
+        </li>
+        <li class="d-flex gap-2">
+          <i class="bi bi-flag-fill text-danger mt-1"></i>
+          <span>Reserve <strong>High</strong> priority for blockers, urgent deadlines, or critical deliverables.</span>
+        </li>
+        <li class="d-flex gap-2">
+          <i class="bi bi-calendar-event text-primary mt-1"></i>
+          <span>Adding a due date enables overdue alerts and upcoming deadline tracking on your dashboard.</span>
+        </li>
+      </ul>
+    </aside>
+  </div>
+</div>
+{% endblock %}
